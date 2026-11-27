@@ -1,11 +1,12 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cowboy Grinder"><meta name="theme-color" content="#2e2016">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cowboy Grinder"><meta name="theme-color" content="#133572">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icons/app-icon.png"><link rel="icon" href="assets/icons/app-icon.png"><title>Cowboy Grinder</title>
+<link rel="preload" href="assets/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/fredoka-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/game.css"></head><body>
-<div id="top"><div class="av" id="av"></div>
-<div class="pill ol"><img id="icash"><b id="gd"></b></div><div class="pill ol"><img id="idia"><b id="gm"></b></div><button id="mute" onclick="toggleMute()">🔊</button><div class="pill ol"><img id="icrate"><b><span id="hm"></span>/<span id="hmax"></span></b></div></div>
-<div id="arena"><div class="info ol" id="stg"></div><div class="srv ol"><span id="srvname"></span> · ● <span id="online"></span> online · PWR <span id="pw"></span></div>
-<div id="hlv" class="ol"></div><div id="skills"></div><div class="unit" id="hero"><img id="heroimg"><div class="hb"><i id="pbar"></i></div><div class="nm ol">You</div></div>
+<div id="top"><div class="me"><div class="av" id="av"></div><div id="hlv"></div></div>
+<div class="pill ol"><img id="icash"><b id="gd"></b></div><div class="pill ol"><img id="idia"><b id="gm"></b></div><button id="mute" onclick="toggleMute()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" stroke="#0b1a3a" stroke-width="1.2" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button><div class="pill ol"><img id="icrate"><b><span id="hm"></span><span id="hsep">/</span><span id="hmax"></span></b></div></div>
+<div id="arena"><div class="info" id="stg"></div><div class="srv"><span id="srvname"></span><i class="dot"></i><span id="online"></span> online · PWR <span id="pw"></span></div>
+<div id="skills"></div><div class="unit" id="hero"><img id="heroimg"><div class="hb"><i id="pbar"></i></div><div class="nm ol">You</div></div>
 <div class="unit" id="foe"><img id="foeimg"><div class="hb"><i id="ebar"></i></div><div class="nm ol" id="foename"></div></div></div>
 <div id="panel"></div>
 <nav><button data-t="forge"><img data-i="bench">Smithy</button><button data-t="battle"><img data-i="n_fist">Duels</button><button data-t="turf"><img data-i="n_city">Claims</button><button data-t="shop"><img data-i="n_shop">Shop</button><button data-t="guild"><img data-i="n_fam">Posse</button><button data-t="world"><img data-i="n_town">Towns</button></nav>

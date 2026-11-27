@@ -1,13 +1,13 @@
 const SLOTS=['weapon','hat','suit','gloves','shoes','bling'];
 const ICON={weapon:['i_tommy','i_pistol','i_bat','i_rifle','i_shotgun'],hat:['i_hat'],suit:['i_suit'],gloves:['i_gloves'],shoes:['i_shoes'],bling:['i_badge','i_watch']};
-const NOUN={i_badge:'Tin Star',i_tommy:'Twin Irons',i_pistol:'Six-Shooter',i_bat:'Lasso',i_rifle:'Repeater Rifle',i_shotgun:'Scattergun',i_hat:'Stetson',i_suit:'Duster',i_gloves:'Gloves',i_shoes:'Spur Boots',i_ring:'Tin Star',i_watch:'Belt Buckle'};
+const NOUN={i_badge:'Tin Star',i_tommy:'Twin Irons',i_pistol:'Six-Shooter',i_bat:'Lasso',i_rifle:'Repeater Rifle',i_shotgun:'Scattergun',i_hat:'Stetson',i_suit:'Duster',i_gloves:'Gloves',i_shoes:'Spur Boots',i_watch:'Pocket Watch'};
 const SLOTNM={weapon:'Weapon',hat:'Hat',suit:'Duster',gloves:'Gloves',shoes:'Boots',bling:'Badge'};
 const RAR=['Common','Uncommon','Rare','Epic','Legendary'],RMUL=[1,1.4,2,3,4.5],BASEW=[600,280,90,25,5];
 const SERVERS=[{n:'Tombstone',base:4200},{n:'Dodge City',base:6100},{n:'Deadwood',base:2600},{n:'El Paso (New)',base:900}];
 const NAMES1=['Jesse','Wyatt','Doc','Billy','Cassidy','Hank','Clem','Jed','Annie','Calamity','Buck','Cody','Dusty','Rusty','Belle','Tex'];
 const NAMES2=['Quickdraw','TheKid','Two-Guns','Bones','Spurs','Slick','Mesquite','Ace','Nuggets','Rattler','Dust','Coyote'];
 const GN=['Dalton Posse','Ironhorse Riders','Lucky Seven Gang','Red Mesa Outlaws'];
-const GCOL={'The Moretti Family':'#c62a1a','Ironside Outfit':'#4a5a6a','Lucky Seven Crew':'#2a8a3a','Velvet Syndicate':'#7a3ac8'};
+const GCOL={'Dalton Posse':['#7fa8ff','#2f5cc4'],'Ironhorse Riders':['#a9b4c2','#56616f'],'Lucky Seven Gang':['#8ee08a','#2b8a37'],'Red Mesa Outlaws':['#ff9a7e','#b8391f']};
 // territories: 10 blocks each, boss on trail 10
 const DIST=[
  {n:'Dusty Gulch',bg:'bg',foes:[['e0','Bandana Outlaw'],['e1','Crooked Sheriff'],['e4','Card Sharp']],boss:['boss','WANTED: Big Mo Dynamo']},
@@ -24,7 +24,7 @@ const TERR=[['Dry Creek Ranch',0],['Red Rock Claim',1],['Cactus Flats',1],['Silv
 const tInc=i=>Math.round(3*Math.pow(1.7,i)),tDef=i=>Math.round(150*Math.pow(1.9,i)),tCost=i=>Math.round(60*Math.pow(1.8,i));
 const today=()=>new Date().toISOString().slice(0,10);
 const weekId=()=>{const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
-const MPOOL=[['kills','Win {n} fights',30],['crates','Open {n} crates',20],['skills','Use {n} abilities',8],['turf','Claim or hold {n} turf',1],['boss','Beat {n} territory boss',1],['fhit','Hit the posse boss {n} times',3]];
+const MPOOL=[['kills','Win {n} duels',30],['crates','Open {n} saddlebags',20],['skills','Use {n} skills',8],['turf','Take or hold {n} claim',1],['boss','Beat {n} territory boss',1],['fhit','Hit the posse boss {n} times',3]];
 let S;
 function fresh(){return{hammers:25,gold:150,gems:0,forgeLvl:1,stage:1,best:1,gear:{},noAds:false,last:Date.now(),server:0,guild:null,members:[],chat:[],gboss:{hp:500000,max:500000,lvl:1},ladder:Array.from({length:15},()=>newAI(20)),auto:false,v:3}}
 function upgradeSave(){S.v=3;S.best=S.best||S.stage;S.hero=S.hero||{lvl:1,xp:0};S.cd=S.cd||{};
@@ -36,7 +36,7 @@ const save=()=>{S.last=Date.now();localStorage.setItem('racketkings',JSON.string
 const hmax=()=>40+S.forgeLvl*5+(S.bagX||0)*5,upCost=()=>Math.round(120*Math.pow(1.55,S.forgeLvl-1));
 function rarW(){return BASEW.map((w,i)=>i==0?Math.max(100,w-S.forgeLvl*40):w*(1+S.forgeLvl*.25*i))}
 function rollRar(){const w=rarW(),t=w.reduce((a,b)=>a+b);let r=Math.random()*t;for(let i=0;i<5;i++){if((r-=w[i])<0)return i}return 0}
-const ADJ=['Smooth','Dapper','Crooked','Golden','Midnight','Velvet','Lucky','Iron'];
+const ADJ=['Dusty','Rawhide','Crooked','Golden','Silver','Rattlesnake','Lucky','Iron'];
 function makeItem0(){const slot=pick(SLOTS),r=rollRar(),lv=S.best+rnd(0,3),m=RMUL[r]*(1+lv*.3),ic=pick(ICON[slot]);
  const atk=['weapon','gloves','bling'].includes(slot)?Math.round(m*rnd(8,12)):Math.round(m*rnd(1,3));
  const hp=['hat','suit','shoes'].includes(slot)?Math.round(m*rnd(40,60)):Math.round(m*rnd(5,15));
@@ -69,11 +69,14 @@ function snd(k){if(!AUD.on('s'))return;const RS={coin:'sfx_coin',lvl:'sfx_levelu
  boss:[[110,55,.5,'sawtooth',.1]],skill:[[200,800,.2,'sawtooth',.08]],win:[[523,523,.1,'triangle',.1],[784,784,.1,'triangle',.1,.1],[1047,1047,.3,'triangle',.1,.2]],click:[[700,700,.03,'square',.04]]}[k]||[];
  const t=AC.currentTime;for(const[f1,f2,d,ty,v,o=0]of P){const os=AC.createOscillator(),g=AC.createGain();os.type=ty;os.frequency.setValueAtTime(f1,t+o);os.frequency.exponentialRampToValueAtTime(f2,t+o+d);
  g.gain.setValueAtTime(v,t+o);g.gain.exponentialRampToValueAtTime(.001,t+o+d);os.connect(g);g.connect(AC.destination);os.start(t+o);os.stop(t+o+d+.02)}}catch(e){}}
-function toggleMute0(){modal(`<h3 class="ol wt" style="text-align:center;font-size:24px">Settings</h3><button class="btn ${AUD.on('m')?'g':''}" onclick="AUD.tog('m');toggleMute()">Music: ${AUD.on('m')?'ON':'OFF'}</button><button class="btn ${AUD.on('s')?'g':''}" onclick="AUD.tog('s');toggleMute()">Sound FX: ${AUD.on('s')?'ON':'OFF'}</button><button class="btn b" onclick="credits()">Credits</button><button class="btn sm" onclick="closeM()">Close</button>`)}
-function credits(){modal(`<h3 class="ol wt" style="text-align:center;font-size:24px">Credits</h3><div style="font-size:12px;line-height:1.45;font-weight:normal"><p><b>Game:</b> Cowboy Grinder by Kasey Carroll.</p><p><b>Font:</b> Westhorn by GGBotNet (ggbot.net), SIL Open Font License 1.1. Reserved Font Name "Westhorn".</p><p><b>Icons:</b> Western icons (revolver, hat, boots, dynamite, money bag) by Franco Giachetti, LudicArts.com, licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0). Resized and recolored lightly.</p><p><b>Audio:</b> Music loops and sound effects are original, made with Kasey Carroll's own procedural synthesis tools. No third-party samples.</p><p><b>Art:</b> Characters, backgrounds and other icons are original generated art for this game.</p></div><button class="btn" onclick="toggleMute()">Back</button>`)}
+function toggleMute0(){modal(`<h3>Settings</h3><div class="b2"><button class="btn ${AUD.on('m')?'g':'b'}" onclick="AUD.tog('m');toggleMute()">Music: ${AUD.on('m')?'ON':'OFF'}</button><button class="btn ${AUD.on('s')?'g':'b'}" onclick="AUD.tog('s');toggleMute()">Sound FX: ${AUD.on('s')?'ON':'OFF'}</button></div>`+
+ '<button class="btn sm b" onclick="S.autoStopR=[-1,2,3,4][([-1,2,3,4].indexOf(S.autoStopR)+1)%4];save();toggleMute()">Auto also stops on: '+(S.autoStopR>=0?RAR[S.autoStopR]+'+':'Upgrades only')+'</button>'+
+ '<button class="btn sm b" onclick="S.autoToast=S.autoToast===false;save();toggleMute()">Auto-sell toasts: '+(S.autoToast===false?'OFF':'ON')+'</button>'+
+ '<button class="btn sm b" onclick="credits()">Credits</button><button class="btn" onclick="closeM()">Close</button><div class="ver">Cowboy Grinder '+VER+'</div>')}
+function credits(){modal(`<h3>Credits</h3><div class="credits"><p><b>Game:</b> Cowboy Grinder by Kasey Carroll.</p><p><b>Fonts:</b> Westhorn by GGBotNet (ggbot.net), Reserved Font Name "Westhorn". Lilita One by Juan Montoreano, Reserved Font Name "Lilita One". Fredoka by The Fredoka Project Authors. All under the SIL Open Font License 1.1.</p><p><b>Icons:</b> Western icons (revolver, hat, boots, dynamite, money bag) by Franco Giachetti, LudicArts.com, licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0). Resized and recolored lightly.</p><p><b>Audio:</b> Music loops and sound effects are original, made with Kasey Carroll's own procedural synthesis tools. No third-party samples.</p><p><b>Art:</b> Characters, backgrounds and other icons are original generated art for this game.</p></div><button class="btn" onclick="toggleMute()">Back</button>`)}
 // ---------- ui ----------
-function hud(){{const fb=$('fbtn');if(fb&&'disabled' in fb)fb.disabled=S.hammers<1;const full=S.hammers>=hmax();$('hm').textContent=full?Math.max(S.hammers,hmax()):S.hammers;$('hmax').textContent=full?'FULL':hmax();$('hmax').style.color=full?'#7f6':''}$('gd').textContent=S.gold.toLocaleString();$('gm').textContent=S.gems;$('pw').textContent=stats().power.toLocaleString();
- $('mute').textContent='⚙️';const need=xpNeed();$('hlv').innerHTML=`Hero Lv ${S.hero.lvl}<div class="xb"><i style="width:${S.hero.xp/need*100}%"></i></div>`;drawSkills()}
+function hud(){{const fb=$('fbtn');if(fb&&'disabled' in fb)fb.disabled=S.hammers<1;const full=S.hammers>=hmax();$('hm').textContent=full&&S.hammers<=hmax()?'':S.hammers;$('hmax').textContent=full?'FULL':hmax();$('hmax').className=full?'full':'';$('hsep').style.display=full?'none':''}$('gd').textContent=S.gold.toLocaleString();$('gm').textContent=S.gems;$('pw').textContent=stats().power.toLocaleString();
+ const need=xpNeed(),hl=$('hlv');hl.innerHTML=`<span class="lvb">${S.hero.lvl}</span><div class="xb"><i style="width:${Math.min(100,S.hero.xp/need*100)}%"></i></div>`;hl.title=`Hero Lv ${S.hero.lvl}: ${S.hero.xp}/${need} XP`;drawSkills()}
 function modal0(h){$('mbody').innerHTML=h;$('modal').style.display='flex'}
 function closeM0(){$('modal').style.display='none'}
 function tileHTML(i,sl,click){const oc=click?` onclick="gearInfo('${sl}')"`:'';return i?`<div class="tile r${i.r}"${oc}><span class="sl">${sl?SLOTNM[sl]:''}</span><img src="${IMG[i.ic]}"><span class="lv ol">Lv. ${i.lv}</span></div>`:`<div class="tile re"${oc}><span class="sl">${SLOTNM[sl]||''}</span><img src="${IMG[ICON[sl][0]]}" style="opacity:.25;filter:grayscale(1)"><span class="lv" style="color:#777">empty</span></div>`}
@@ -84,7 +87,7 @@ const xpNeed=()=>Math.round(25*Math.pow(S.hero.lvl,1.6));
 const SK=[{id:'drive',n:'Quick Draw',e:'🔫',lv:2,cd:20,d:'Fan the hammer for 6x ATK'},{id:'bribe',n:'Dynamite',e:'🧨',lv:4,cd:35,d:'Spend gold, blast off 35% of a foe\'s HP'},{id:'intim',n:'Lasso',e:'🪢',lv:6,cd:30,d:'Rope the foe: hits 60% softer for 10s'}];
 const bribeCost=()=>Math.round(10*Math.pow(1.12,S.stage));
 function gainXP(n){S.hero.xp+=n;while(S.hero.xp>=xpNeed()){S.hero.xp-=xpNeed();S.hero.lvl++;snd('lvl');const u=SK.find(k=>k.lv==S.hero.lvl);if(typeof document!='undefined')flash(u?`Hero Lv ${S.hero.lvl}! Unlocked ${u.n}!`:`Hero Lv ${S.hero.lvl}!`)}}
-function flash(t){const a=$('arena'),d=document.createElement('div');d.className='dmg ol';d.style.cssText='left:0;right:0;text-align:center;top:44%;font-size:22px;color:#ffd23a';d.textContent=t;FX.lvl();a.appendChild&&a.appendChild(d);const rm=()=>{if(d.parentNode)d.remove()};d.addEventListener('animationend',rm);setTimeout(rm,1000)}
+function flash(t){const a=$('arena'),d=document.createElement('div');d.className='dmg ol lvlup';d.style.top='40%';d.textContent=t;FX.lvl();a.appendChild&&a.appendChild(d);const rm=()=>{if(d.parentNode)d.remove()};d.addEventListener('animationend',rm);setTimeout(rm,1000)}
 const now=()=>Date.now();
 function skReady(k){return S.hero.lvl>=k.lv&&(S.cd[k.id]||0)<=now()}
 function drawSkills(){const c=$('skills');if(!c||!c.style)return;c.innerHTML=SK.map(k=>{const lock=S.hero.lvl<k.lv,left=Math.max(0,(S.cd[k.id]||0)-now());
@@ -153,14 +156,14 @@ function anim(el,c){if(!el||!el.classList)return;el.classList.remove(c);void el.
 function tick(){try{tick_()}catch(e){console.error('tick',e);B=null}}
 function drawB(){if(!B)return;const p=Math.max(0,B.php/B.pmax*100)+'%',e=Math.max(0,B.e.hp/B.e.max*100)+'%';$('pbar').style.width=p;$('ebar').style.width=e;const tp=$('ptrail'),te=$('etrail');if(tp)tp.style.width=p;if(te)te.style.width=e}
 let curBg='';
-function drawFoe(){const e=B?B.e:enemy(),D=DIST[e.di];ANIM.set('foe',e.img);try{const n=enemy(S.stage+1);preload(IMG[n.img+'_0']);preload(IMG[DIST[n.di].bg])}catch(x){}$('foename').textContent=e.name;$('foe').className='unit'+(e.boss?' boss':'');
- $('stg').innerHTML=`${D.n} · Trail ${(S.stage-1)%10+1}/10${e.boss?' <span style="color:#ff5a4a">BOSS</span>':''}`;if(curBg!=D.bg){curBg=D.bg;$('arena').style.backgroundImage=`url(${IMG[D.bg]})`}}
+function drawFoe(){const e=B?B.e:enemy(),D=DIST[e.di];ANIM.set('foe',e.img);try{const n=enemy(S.stage+1);preload(IMG[n.img+'_0']);preload(IMG[DIST[n.di].bg])}catch(x){}$('foename').innerHTML=e.boss?`<span class="wtag">WANTED</span>${e.name.replace('WANTED: ','')}`:e.name;$('foe').className='unit'+(e.boss?' boss':'');
+ $('stg').innerHTML=`<b class="tn">${D.n}</b><span class="tr">Trail ${(S.stage-1)%10+1}/10</span>${e.boss?'<span class="bt">BOSS</span>':''}`;if(curBg!=D.bg){curBg=D.bg;$('arena').style.backgroundImage=`url(${IMG[D.bg]})`}}
 // ---------- daily & missions ----------
 const DREW=[['cash',200],['hammers',10],['gems',20],['hammers',20],['cash',1500],['gems',50],['hammers',60]];
 function dailyCheck(){const t=today();if(S.daily.day!=t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.daily.streak=S.daily.day==y?S.daily.streak%7+1:1;S.daily.day=t;S.daily.claimed=false}
  if(S.mis.day!=t){const p=[...MPOOL].sort(()=>Math.random()-.5).slice(0,3);S.mis={day:t,list:p.map(([k,txt,n])=>({k,n,txt:txt.replace('{n}',n),p:0,done:false}))}}save()}
 function dailyHTML(){return `<div class="days">${DREW.map((r,i)=>`<div class="${i+1<S.daily.streak||(i+1==S.daily.streak&&S.daily.claimed)?'got':i+1==S.daily.streak?'now':''}">Day ${i+1}<br>${r[0]=='cash'?'$':r[0]=='gems'?'💎':'📦'}${r[1]}</div>`).join('')}</div>`}
-function showDaily(){modal(`<h3 class="ol" style="text-align:center;font-size:22px">Daily Envelope</h3><p style="text-align:center">Day ${S.daily.streak} streak. Come back tomorrow for a bigger one.</p>${dailyHTML()}<button class="btn g" onclick="claimDaily()" ${S.daily.claimed?'disabled':''}>${S.daily.claimed?'Claimed':'Claim'}</button><button class="btn sm b" onclick="closeM()">Close</button>`)}
+function showDaily(){modal(`<h3>Daily Envelope</h3><p style="text-align:center">Day ${S.daily.streak} streak. Come back tomorrow for a bigger one.</p>${dailyHTML()}<button class="btn g" onclick="claimDaily()" ${S.daily.claimed?'disabled':''}>${S.daily.claimed?'Claimed':'Claim'}</button><button class="btn sm b" onclick="closeM()">Close</button>`)}
 function claimDaily(){if(S.daily.claimed)return;const[k,n]=DREW[S.daily.streak-1];grant(k,n);S.daily.claimed=true;snd('coin');closeM();save();render()}
 function grant(k,n){if(k=='cash')S.gold+=n;else if(k=='gems')S.gems+=n;else S.hammers+=n}
 function prog(k,n=1){if(!S.mis||!S.mis.list)return;for(const m of S.mis.list)if(m.k==k&&!m.done)m.p=Math.min(m.n,m.p+n)}
@@ -177,7 +180,7 @@ function turfAI(){const mine=S.turf.map((t,i)=>i).filter(i=>S.turf[i].own=='you'
   if(atk>t.def){t.own=f;t.def=Math.round(atk);toast(`${f} (AI) took ${TERR[i][0]} from you!`);snd('hurt')}else{t.def=Math.round(t.def*.9);toast(`You held ${TERR[i][0]} vs ${f} (AI).`);prog('turf')}}save();if(tab=='turf')render()}
 function toast(t){if(S.guild)say('System',0,t);else{const c=$('strip');if(c&&c.style)c.innerHTML='📣 '+t}}
 // ---------- posse war ----------
-function warCheck(){const w=weekId();if(S.war.wk!=w){if(S.war.wk&&S.war.sc){const r=warRank();const rw=[[100,60],[60,40],[30,20],[20,10],[10,5]][Math.min(4,r-1)];S.gems+=rw[0];S.hammers+=rw[1];if(typeof document!='undefined')setTimeout(()=>modal(`<h3>Range War Over</h3><p>Your posse finished #${r}. +${rw[0]} gems, +${rw[1]} saddlebags.</p><button class="btn g" onclick="closeM()">Nice</button>`),500)}
+function warCheck(){const w=weekId();if(S.war.wk!=w){if(S.war.wk&&S.war.sc){const r=warRank();const rw=[[100,60],[60,40],[30,20],[20,10],[10,5]][Math.min(4,r-1)];S.gems+=rw[0];S.hammers+=rw[1];if(typeof document!='undefined')setTimeout(()=>modal(`<h3>Range War Over</h3><p>Your posse finished #${r}. +💎${rw[0]}, +${rw[1]} saddlebags.</p><button class="btn g" onclick="closeM()">Nice</button>`),500)}
  S.war={wk:w,sc:Object.fromEntries(GN.map(g=>[g,0])),me:0}}}
 const myFam=()=>S.guild||'Your Crew';
 function warPts(n){S.war.me=(S.war.me||0)+n}
@@ -202,7 +205,7 @@ function joinG(n){S.guild=n;S.members=Array.from({length:rnd(6,12)},()=>newAI(S.
 function leaveG(){S.guild=null;S.members=[];S.chat=[];save();render()}
 function hitBoss(){if(S.hammers<1)return;S.hammers--;prog('fhit');warPts(3);snd('crit');dmgBoss(stats().atk*20,'You',0);render()}
 function dmgBoss(d,who,ai){const g=S.gboss;g.hp-=d;(g.log=g.log||{})[who]=(g.log[who]||0)+d;
- if(g.hp<=0){S.gold+=200*g.lvl;S.gems+=10;warPts(40);say('System',0,`Outlaw King Lv${g.lvl} taken down. +$${200*g.lvl}, +10 gems, +40 war pts`);g.lvl++;g.max=Math.round(g.max*1.5);g.hp=g.max;g.log={}}}
+ if(g.hp<=0){S.gold+=200*g.lvl;S.gems+=10;warPts(40);say('System',0,`Outlaw King Lv${g.lvl} taken down. +$${200*g.lvl}, +💎10, +40 war pts`);g.lvl++;g.max=Math.round(g.max*1.5);g.hp=g.max;g.log={}}}
 function aiTick(){S.ladder.forEach(a=>{if(Math.random()<.1){a.power+=rnd(5,60);if(Math.random()<.2)a.lvl++}});warTick();
  if(!S.guild)return;S.members.forEach(m=>{if(Math.random()<.15)dmgBoss(Math.round(m.power*rnd(2,6)),m.name,1);if(Math.random()<.05)m.power+=rnd(10,80)});
  const r=Math.random();
@@ -221,30 +224,30 @@ function render(){hud();AUD.music(tab=='battle'?'battle_theme':'town_theme');dra
   <div class="card smithy"><div class="srow"><span>Smithy Lv ${S.forgeLvl} · ATK ${s.atk.toLocaleString()} · HP ${s.hp.toLocaleString()}</span><button class="btn sm stb" onclick="statSheet()">📜 Stats</button></div><small class="odds">${RAR.map((r,i)=>`<span class="rt${i}">${r} ${(w[i]/t*100).toFixed(1)}%</span>`).join(' · ')}</small>
   <button class="btn sm g" onclick="upgrade()" ${S.gold<upCost()?'disabled':''}>Upgrade Smithy ($${upCost().toLocaleString()})</button><small class="tip">Tap gear for details. +1 bag / 20s (max ${hmax()}).</small></div>`;drawStrip()}
  if(tab=='battle'){const e=B?B.e:enemy(),D=DIST[e.di];
-  v.innerHTML=`<div class="card"><h3>Daily Jobs <button class="btn sm ${S.daily.claimed?'b':'g'}" style="display:inline;width:auto;margin:0;float:right;padding:4px 8px" onclick="showDaily()">🎁 Day ${S.daily.streak}${S.daily.claimed?'':' <span class=badge>!</span>'}</button></h3>
-  ${S.mis.list.map((m,i)=>`<div class="mis" style="margin:6px 0"><span style="width:44%">${m.txt}</span><div class="pb"><i style="width:${m.p/m.n*100}%"></i></div><button class="btn sm ${m.done?'b':'g'}" style="width:70px;margin:0;padding:4px" onclick="claimMis(${i})" ${m.p<m.n||m.done?'disabled':''}>${m.done?'Done':m.p+'/'+m.n}</button></div>`).join('')}<small>Each job: +15 💎 +10 saddlebags</small></div>
-  <div class="card"><h3>Hero Lv ${S.hero.lvl} <small>(${S.hero.xp}/${xpNeed()} XP · +${Math.round((hmul()-1)*100)}% stats)</small></h3>${SK.map(k=>`<div class="row"><span>${k.e} <b>${k.n}</b> <small>${k.d}${k.id=='bribe'?` ($${bribeCost().toLocaleString()})`:''} · ${k.cd}s</small></span><span>${S.hero.lvl>=k.lv?'✅':'Lv '+k.lv}</span></div>`).join('')}</div>
+  v.innerHTML=`<div class="card"><h3>Daily Jobs <button class="btn sm dly ${S.daily.claimed?'b':'g'}" onclick="showDaily()">🎁 Day ${S.daily.streak}${S.daily.claimed?'':' <span class=badge>!</span>'}</button></h3>
+  ${S.mis.list.map((m,i)=>`<div class="mis"><span>${m.txt}</span><div class="pb"><i style="width:${m.p/m.n*100}%"></i></div><button class="btn sm ${m.done?'b':'g'}" onclick="claimMis(${i})" ${m.p<m.n||m.done?'disabled':''}>${m.done?'Done':m.p+'/'+m.n}</button></div>`).join('')}<small>Each job: +15 💎 +10 saddlebags</small></div>
+  <div class="card"><h3>Hero Lv ${S.hero.lvl} <small>(${S.hero.xp}/${xpNeed()} XP · +${Math.round((hmul()-1)*100)}% stats)</small></h3>${SK.map(k=>`<div class="row skrow"><span>${k.e} <b>${k.n}</b> <small>${k.d}${k.id=='bribe'?` ($${bribeCost().toLocaleString()})`:''} · ${k.cd}s</small></span><span>${S.hero.lvl>=k.lv?'✅':'Lv '+k.lv}</span></div>`).join('')}</div>
   <div class="card"><h3>Territories</h3>${DIST.map((d,i)=>`<div class="row"><span>${S.best>i*10?'🔓':'🔒'} ${d.n} <small>trails ${i*10+1}-${i*10+10}</small></span><span>Boss: ${d.boss[1]}</span></div>`).join('')}</div>
-  <div class="grid">${D.foes.map(f=>`<div class="tile re"><img src="${IMG[f[0]]}"><span class="lv ol">${f[1]}</span></div>`).join('')}<div class="tile r4"><img src="${IMG[D.boss[0]]}"><span class="lv ol">${D.boss[1]}</span></div></div>`}
+  <div class="grid roster">${D.foes.map(f=>`<div class="tile re"><img src="${IMG[f[0]]}"><span class="lv ol">${f[1]}</span></div>`).join('')}<div class="tile r4"><img src="${IMG[D.boss[0]]}"><span class="lv ol">${D.boss[1].replace('WANTED: ','')}</span></div></div>`}
  if(tab=='turf'){v.innerHTML=`<div class="card">Your claims pay <b>$${turfIncome().toLocaleString()}</b> every 10s. Rival AI posses raid your claims; fortify to hold them. New claims open as you push into new territories.</div>
-  <div class="map">${TERR.map(([n,di],i)=>{const t=S.turf[i],op=turfOpen(i),me=t.own=='you',bg=me?'#e0a020':t.own?GCOL[t.own]:'#8a8a8a';
-  return `<div class="terr ${op?'':'lock'}" style="background:${bg}"><b class="ol">${n}</b><span class="ol">${op?(me?'YOURS':t.own?t.own.replace('The ','')+' <span class="ai">AI</span>':'Unclaimed'):'🔒 '+DIST[di].n}</span><br><span class="ol">$${tInc(i)}/10s · 🛡${t.def.toLocaleString()}</span>
-  ${op?(me?`<button class="btn sm g" style="padding:3px;font-size:11px;margin:3px 0 0" onclick="fortify(${i})">Fortify $${Math.round(tCost(i)/2).toLocaleString()}</button>`:`<button class="btn sm r" style="padding:3px;font-size:11px;margin:3px 0 0" onclick="claimTurf(${i})">Take $${tCost(i).toLocaleString()}</button>`):''}</div>`}).join('')}</div>
+  <div class="map">${TERR.map(([n,di],i)=>{const t=S.turf[i],op=turfOpen(i),me=t.own=='you',gc=!me&&t.own&&GCOL[t.own],bg=op&&gc?` style="background:linear-gradient(${gc[0]},${gc[1]})"`:'';
+  return `<div class="terr ${op?'':'lock'}${op&&me?' mine':''}"${bg}><b class="ol">${n}</b><span class="ol">${op?(me?'YOURS':t.own?t.own+' <span class="ai">AI</span>':'Unclaimed'):'🔒 '+DIST[di].n}</span><br><span class="ol">$${tInc(i)}/10s · 🛡${t.def.toLocaleString()}</span>
+  ${op?(me?`<button class="btn sm g" onclick="fortify(${i})">Fortify $${Math.round(tCost(i)/2).toLocaleString()}</button>`:`<button class="btn sm r" onclick="claimTurf(${i})">Take $${tCost(i).toLocaleString()}</button>`):''}</div>`}).join('')}</div>
   <div class="chatstrip" id="strip"></div><small>Your power: ${s.power.toLocaleString()}. Taking claims rolls your power (80-130%) vs its defense.</small>`;drawStrip()}
  if(tab=='shop')v.innerHTML=dshopHTML();
- if(tab=='guild'){const wb=warBoard(),war=`<div class="card"><h3>⚔️ Weekly Range War <small>ends in ${warLeft()}</small></h3>${wb.map((x,i)=>`<div class="row" style="${x.me?'color:#d07a00':''}"><span>#${i+1} ${x.n}${x.ai?'<span class="ai">AI</span>':''}</span><span>${x.s.toLocaleString()} pts</span></div>`).join('')}<small>Points: fights +1, territory bosses +25, claims +15, posse boss hits +3. Top 3 earn gems and saddlebags at week's end.</small></div>`;
-  if(!S.guild){v.innerHTML=war+`<div class="card"><input id="gname" placeholder="Posse name"><button class="btn g" onclick="createG()">Start a Posse</button></div><h3>Posses recruiting</h3>${GN.map(g=>`<button class="btn sm b" onclick="joinG('${g}')">Join ${g} (${rnd(8,20)}/20)</button>`).join('')}<p style="font-size:11px">Simulated locally. Real posses need a backend.</p>`;return}
+ if(tab=='guild'){const wb=warBoard(),war=`<div class="card"><h3>⚔️ Weekly Range War <small>ends in ${warLeft()}</small></h3>${wb.map((x,i)=>`<div class="row${x.me?' me':''}"><span>#${i+1} ${x.n}${x.ai?'<span class="ai">AI</span>':''}</span><span>${x.s.toLocaleString()} pts</span></div>`).join('')}<small>Points: fights +1, territory bosses +25, claims +15, posse boss hits +3. Top 5 earn Diamonds and saddlebags at week's end.</small></div>`;
+  if(!S.guild){v.innerHTML=war+`<div class="card"><input id="gname" placeholder="Posse name"><button class="btn g" onclick="createG()">Start a Posse</button></div><h3>Posses recruiting</h3>${GN.map(g=>`<button class="btn sm b" onclick="joinG('${g}')">Join ${g} (${rnd(8,20)}/20)</button>`).join('')}<p>Simulated locally. Real posses need a backend.</p>`;return}
   const g=S.gboss,log=Object.entries(g.log||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
   v.innerHTML=`<h3>${S.guild} <small>(${S.members.length+1} members)</small></h3>${war}
-  <div class="card"><div class="item"><img src="${IMG.boss}" style="height:70px"><div style="flex:1">Posse Boss: Outlaw King Lv${g.lvl}<div class="hb" style="width:100%"><i style="width:${g.hp/g.max*100}%"></i></div><small>${g.hp.toLocaleString()} / ${g.max.toLocaleString()}</small></div></div>
+  <div class="card"><div class="posse-boss"><img src="${IMG.boss}"><div style="flex:1"><b>Posse Boss: Outlaw King Lv${g.lvl}</b><div class="hb"><i style="width:${g.hp/g.max*100}%"></i></div><small>${g.hp.toLocaleString()} / ${g.max.toLocaleString()}</small></div></div>
   <button class="btn sm r" onclick="hitBoss()">Hit him (1 saddlebag, ${(s.atk*20).toLocaleString()} dmg)</button><small>Top damage: ${log.map(([n,d])=>n+' '+d.toLocaleString()).join(', ')||'none yet'}</small></div>
-  <div id="chat"></div><div style="display:flex;gap:6px;margin-top:6px"><input id="cmsg" placeholder="Say something"><button class="btn sm" style="width:80px;margin:0" onclick="sendChat()">Send</button></div>
-  <h3 style="margin-top:8px">Members</h3>${[{name:'You',lvl:S.hero.lvl,power:s.power}].concat(S.members).sort((a,b)=>b.power-a.power).map(m=>`<div class="row"><span>${m.name}${m.ai?'<span class="ai">AI</span>':''} · Lv${m.lvl}</span><span>${m.power.toLocaleString()}</span></div>`).join('')}
-  <button class="btn sm r" onclick="leaveG()">Leave Posse</button><p style="font-size:11px">AI-simulated members (tagged AI).</p>`;drawChat()}
+  <div id="chat"></div><form class="cfm" style="padding:6px 0" onsubmit="event.preventDefault();sendChat()"><input id="cmsg" placeholder="Say something" autocomplete="off"><button class="btn sm g">Send</button></form>
+  <h3 style="margin-top:8px">Members</h3>${[{name:'You',lvl:S.hero.lvl,power:s.power}].concat(S.members).sort((a,b)=>b.power-a.power).map(m=>`<div class="row${m.ai?'':' me'}"><span>${m.name}${m.ai?'<span class="ai">AI</span>':''} · Lv${m.lvl}</span><span>${m.power.toLocaleString()}</span></div>`).join('')}
+  <button class="btn sm r" onclick="leaveG()">Leave Posse</button><p>AI-simulated members (tagged AI).</p>`;drawChat()}
  if(tab=='world'){const lad=S.ladder.concat([{name:'You',lvl:S.hero.lvl,power:s.power}]).sort((a,b)=>b.power-a.power);
-  v.innerHTML=`<h3>Cities</h3>${SERVERS.map((x,i)=>`<button class="btn sm ${i==S.server?'g':'b'}" onclick="setServer(${i})">${x.n} · ${popLabel(x.base)}</button>`).join('')}
-  <h3 style="margin-top:8px"><img src="${IMG.crown}" style="height:22px;vertical-align:middle"> Most Feared</h3>${lad.map((m,i)=>`<div class="row" style="${m.ai?'':'color:#d07a00'}"><span>#${i+1} ${m.name}${m.ai?'<span class="ai">AI</span>':''} · Lv${m.lvl} <small class="rt${RAR.indexOf(m.gear)}">${m.gear||''}</small></span><span>${m.power.toLocaleString()}</span></div>`).join('')}
-  <p style="font-size:11px">Population and players are simulated.</p>`}}
+  v.innerHTML=`<h3>Cities</h3><div class="cities">${SERVERS.map((x,i)=>`<button class="btn sm ${i==S.server?'g':'b'}" onclick="setServer(${i})">${x.n} · ${popLabel(x.base)}</button>`).join('')}</div>
+  <h3 style="margin-top:8px"><img src="${IMG.crown}" style="height:22px;vertical-align:middle"> Most Feared</h3>${lad.map((m,i)=>`<div class="row${m.ai?'':' me'}"><span>#${i+1} ${m.name}${m.ai?'<span class="ai">AI</span>':''} · Lv${m.lvl} <small class="rt${RAR.indexOf(m.gear)}">${m.gear||''}</small></span><span>${m.power.toLocaleString()}</span></div>`).join('')}
+  <p>Population and players are simulated.</p>`}}
 // ===================== v6: substats, compare popup, stats sheet, live chat =====================
 const SUB={
  cc:{n:'Crit Chance',u:'%',lo:1,hi:4,cap:60},cd:{n:'Crit Damage',u:'%',lo:6,hi:16,cap:400},ls:{n:'Lifesteal',u:'%',lo:1,hi:3,cap:25},
@@ -259,6 +262,7 @@ function makeItem(){return rollSubs(_mk0())}
 function v6migrate(){for(const s of SLOTS){const g=S.gear&&S.gear[s];if(g){g.atk=+g.atk||0;g.hp=+g.hp||0;g.lv=+g.lv||1;g.r=Math.max(0,Math.min(4,+g.r||0));if(!g.sub||typeof g.sub!='object')rollSubs(g)}}
  if(typeof S.autoSell!='number'||!(S.autoSell>=-1&&S.autoSell<=4))S.autoSell=-1;if(S.skipSold!==true)S.skipSold=false;S.wchat=S.wchat||[];if(!Array.isArray(S.chat))S.chat=[];S.v6=1}
 v6migrate();
+if(S.mis&&Array.isArray(S.mis.list))S.mis.list.forEach(m=>{const d=MPOOL.find(x=>x[0]==m.k);if(d)m.txt=d[1].replace('{n}',m.n)});
 const fmtS=(k,v)=>(SUB[k].flat?'+'+Math.round(v):'+'+(+v).toFixed(1).replace(/\.0$/,''))+SUB[k].u;
 function subTot(ex){const t={};for(const k of SUBK)t[k]=0;for(const s of SLOTS){const g=ex&&ex.slot==s?ex:S.gear&&S.gear[s];if(g&&g.sub)for(const k in g.sub)if(k in t)t[k]+=+g.sub[k]||0}
  for(const k of SUBK)if(SUB[k].cap)t[k]=Math.min(SUB[k].cap,t[k]);return t}
@@ -269,17 +273,17 @@ function stats(ex){let a=10,h=100;for(const s of SLOTS){const g=ex&&ex.slot==s?e
  const power=Math.round(a*5*dps+h*tank+sus*12+(t.sd+t.bs+t.gf)*a*.02);
  return{atk:a,hp:h,power,t,cc,cm,rg:t.rg*hmul()}}
 function ipow(i){return i?stats(i).power-stats({slot:i.slot,atk:0,hp:0,sub:{}}).power:0}
-function card(it,other,label){if(!it)return`<div class="icard re"><div class="ilab">${label}</div><div class="ibody" style="text-align:center;padding:18px 4px;color:#7a6040">Nothing equipped</div></div>`;
+function card(it,other,label){if(!it)return`<div class="icard re"><div class="ilab">${label}</div><div class="ibody" style="text-align:center;padding:18px 4px;color:#dfe8ff">Nothing equipped</div></div>`;
  const o=other||{atk:0,hp:0,sub:{}},sub=it.sub||{},os=o.sub||{};
  const df=(a,b,f)=>{const d=Math.round((a-b)*10)/10;return other===undefined||!d?'':`<em class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${f?f(Math.abs(d)):Math.abs(d)}</em>`};
  let rows=`<div class="srw base"><span>ATK</span><b>${it.atk}${df(it.atk,o.atk)}</b></div><div class="srw base"><span>HP</span><b>${it.hp}${df(it.hp,o.hp)}</b></div>`;
  for(const k of Object.keys(sub)){if(!(Math.round((sub[k]||0)*10)))continue;const nw=other!==undefined&&!(k in os);rows+=`<div class="srw${nw?' nw':''}"><span>${SUB[k].n}${nw?' <i>NEW</i>':''}</span><b>${fmtS(k,sub[k])}${nw?'':df(sub[k],os[k]||0)}</b></div>`}
  if(other!==undefined)for(const k of Object.keys(os))if(!(k in sub&&Math.round((sub[k]||0)*10))&&Math.round((os[k]||0)*10))rows+=`<div class="srw gone"><span>${SUB[k].n}</span><b><em class="dn">lose ${fmtS(k,os[k])}</em></b></div>`;
  return`<div class="icard r${it.r}"><div class="ilab">${label}</div><div class="ihd"><img src="${IMG[it.ic]}"><div><b class="rt${it.r}">${it.name}</b><small>${RAR[it.r]} · Lv ${it.lv}</small></div></div><div class="ibody">${rows||''}</div></div>`}
-function gearInfo(sl){snd('click');const i=S.gear[sl];if(!i){modal(`<h3 class="wt" style="text-align:center">${SLOTNM[sl]} slot</h3><p>Empty. Open saddlebags to find ${SLOTNM[sl].toLowerCase()}.</p><button class="btn" onclick="closeM()">OK</button>`);return}
- modal(`<h3 class="wt" style="text-align:center;font-size:22px">${SLOTNM[sl]}</h3>${card(i,undefined,'Equipped')}<div class="row"><span>Power from item</span><span>${ipow(i).toLocaleString()}</span></div><div class="row"><span>Fence value</span><span>$${sellVal(i)}</span></div><button class="btn sm" onclick="statSheet()">Hero Stats</button><button class="btn sm" onclick="closeM()">Close</button>`)}
+function gearInfo(sl){snd('click');const i=S.gear[sl];if(!i){modal(`<h3>${SLOTNM[sl]} slot</h3><p>Empty. Open saddlebags to find ${SLOTNM[sl].toLowerCase()}.</p><button class="btn" onclick="closeM()">OK</button>`);return}
+ modal(`<h3>${SLOTNM[sl]}</h3>${card(i,undefined,'Equipped')}<div class="row"><span>Power from item</span><span>${ipow(i).toLocaleString()}</span></div><div class="row"><span>Fence value</span><span>$${sellVal(i)}</span></div><button class="btn sm" onclick="statSheet()">Hero Stats</button><button class="btn sm" onclick="closeM()">Close</button>`)}
 function statSheet(){const s=stats(),t=s.t;const r=(n,v)=>`<div class="srw"><span>${n}</span><b>${v}</b></div>`;
- modal(`<h3 class="wt" style="text-align:center;font-size:22px">Hero Stats</h3><div class="icard r2" style="margin:0"><div class="ibody st2">
+ modal(`<h3>Hero Stats</h3><div class="icard r2" style="margin:0"><div class="ibody st2">
  ${r('Power',s.power.toLocaleString())}${r('Attack',s.atk.toLocaleString())}${r('Health',s.hp.toLocaleString())}
  ${r('Crit Chance',(s.cc*100).toFixed(1)+'%')}${r('Crit Damage',Math.round(s.cm*100)+'%')}${r('Lifesteal',t.ls.toFixed(1)+'%')}${r('Bonus Damage',t.bd.toFixed(1)+'%')}
  ${r('Health Regen',Math.round(s.rg)+'/s')}${r('Block Chance',t.bl.toFixed(1)+'%')}${r('Dodge',t.dg.toFixed(1)+'%')}${r('Attack Speed',t.as.toFixed(1)+'%')}
@@ -289,15 +293,15 @@ function forge(man){if(S.hammers<1){if(man)toast('Out of saddlebags. +1 every 20
  try{it=makeItem();cur=S.gear[it.slot];d=stats(it).power-stats().power}catch(e){console.error(e);return}
  S.hammers--;prog('crates');window._it=it;
  if(S.auto&&!man&&d<=0&&!(S.autoStopR>=0&&it.r>=S.autoStopR)){const sv=sellVal(it);sell(true);bagShake();if(S.autoToast!==false)atoast(`<b class="rt${it.r}">${it.name}</b> sold +$${sv}`);hud();return}
- try{drawPop(it,cur,d)}catch(e){console.error(e);window._mlock=1;modal(`<h3 class="wt" style="text-align:center">Saddlebag Cracked!</h3><div class="card"><b class="rt${it.r}">${it.name}</b><br>${RAR[it.r]} Lv ${it.lv}<br>ATK ${it.atk} HP ${it.hp}<br>Power ${d>=0?'+':''}${d}</div><button class="btn g" onclick="equip()">Equip</button><button class="btn" onclick="sell()">Sell +$${sellVal(it)}</button>`,1,1)}
+ try{drawPop(it,cur,d)}catch(e){console.error(e);window._mlock=1;modal(`<h3>Saddlebag Cracked!</h3><div class="card"><b class="rt${it.r}">${it.name}</b><br>${RAR[it.r]} Lv ${it.lv}<br>ATK ${it.atk} HP ${it.hp}<br>Power ${d>=0?'+':''}${d}</div><button class="btn g" onclick="equip()">Equip</button><button class="btn" onclick="sell()">Sell +$${sellVal(it)}</button>`,1,1)}
  save();hud()}
 function drawPop(it,cur,d){snd('crate');recentDrop=it;if(it.r>=3)setTimeout(()=>{try{aiReact('drop',it)}catch(e){}},1500);
  let note='';if(S.autoSell>=0&&it.r<S.autoSell&&d<=0){S.gold+=sellVal(it);if(S.skipSold===true){toast(`Auto-sold ${it.name} (+$${sellVal(it)})`);return}note=`<div class="asold">Auto-sold for +$${sellVal(it)} (below ${RAR[S.autoSell]})</div>`;window._sold=1}else window._sold=0;
- modal(`<h3 class="wt" style="text-align:center;font-size:21px;margin:0 0 4px">Saddlebag Cracked!</h3>${note}<div class="cmp">${card(it,cur||{atk:0,hp:0,sub:{}},'New')}${card(cur,undefined,'Equipped')}</div>
- <div class="pchg ${d>=0?'up':'dn'}">Power ${d>=0?'+':''}${d.toLocaleString()}</div>
+ modal(`<h3>Saddlebag Cracked!</h3>${note}<div class="cmp">${card(it,cur||{atk:0,hp:0,sub:{}},'New')}${card(cur,undefined,'Equipped')}</div>
+ <div class="pchg ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} Power ${d>=0?'+':''}${d.toLocaleString()}</div>
  ${window._sold?`<button class="btn g" onclick="S.gold-=sellVal(_it);equip()">Equip instead (undo sale)</button><button class="btn" onclick="closeM()">OK</button>`:`<div class="b2"><button class="btn g" onclick="equip()">Equip${cur?` (sell old +$${sellVal(cur)})`:''}</button><button class="btn" onclick="sell()">Sell +$${sellVal(it)}</button></div>`}
- <button class="btn sm" onclick="autoSellCfg()" style="padding:4px;font-size:12px">Auto-sell: ${S.autoSell<0?'Off':'below '+RAR[S.autoSell]}</button>`,1,1)}
-function autoSellCfg(){modal(`<h3 class="wt" style="text-align:center">Auto-sell</h3><p style="font-size:12px;font-weight:normal">Sell new items below a rarity automatically (only if they don't raise your power). The popup still shows by default so you never miss a drop.</p>
+ <button class="btn sm b" onclick="autoSellCfg()">Auto-sell: ${S.autoSell<0?'Off':'below '+RAR[S.autoSell]}</button>`,1,1)}
+function autoSellCfg(){modal(`<h3>Auto-sell</h3><p style="font-size:12px;font-weight:normal">Sell new items below a rarity automatically (only if they don't raise your power). The popup still shows by default so you never miss a drop.</p>
  ${[-1,1,2,3,4].map(r=>`<button class="btn sm ${S.autoSell==r?'g':''}" onclick="S.autoSell=${r};save();autoSellCfg()">${r<0?'Off':'Below '+RAR[r]}</button>`).join('')}
  <button class="btn sm ${S.skipSold?'g':''}" onclick="S.skipSold=!S.skipSold;save();autoSellCfg()">Skip popup for auto-sold: ${S.skipSold?'ON':'OFF'}</button><button class="btn sm b" onclick="closeM()">Done</button>`)}
 let recentDrop=null;
@@ -312,7 +316,7 @@ function tick_(){if(B&&B.down)return;if(!B||!isFinite(B.e.hp)||!isFinite(B.php))
  healed+=heal(s.rg*.7);if(healed>=1)float('+'+Math.round(healed),'h');
  if(B.e.hp<=0){const boss=B.e.boss,g=Math.round(8*Math.pow(1.1,S.stage)*(boss?5:1)*(1+t.gf/100)),h=boss?8:(Math.random()<.5?1:0);
   FX.loot(g,h);S.gold+=g;S.hammers=Math.max(S.hammers,Math.min(S.hammers+h,hmax()));gainXP(Math.round((4+S.stage)*(boss?5:1)));prog('kills');warPts(boss?25:1);
-  if(boss){prog('boss');snd('win');if(S.guild)aiReact('boss');const nd=distOf(S.stage+1);if(nd!=distOf(S.stage)&&S.stage+1>S.best)setTimeout(()=>modal(`<h3 class="wt" style="text-align:center;font-size:22px">New Territory!</h3><img src="${IMG[DIST[nd].bg]}" style="width:100%;border:3px solid #222;border-radius:12px"><p style="text-align:center">${DIST[nd].n} is open. New gangs, new boss, new claims.</p><button class="btn g" onclick="closeM()">Let's go</button>`,1),300)}
+  if(boss){prog('boss');snd('win');if(S.guild)aiReact('boss');const nd=distOf(S.stage+1);if(nd!=distOf(S.stage)&&S.stage+1>S.best)setTimeout(()=>modal(`<h3>New Territory!</h3><img class="ntimg" src="${IMG[DIST[nd].bg]}"><p style="text-align:center">${DIST[nd].n} is open. New gangs, new boss, new claims.</p><button class="btn g" onclick="closeM()">Let's go</button>`,1),300)}
   S.stage++;S.best=Math.max(S.best,S.stage);B=null;save();hud();if(tab=='battle'||tab=='turf')render();setTimeout(startFight,0);return}
  setTimeout(()=>{if(!B)return;FX.foeAtk();
   if(Math.random()<t.dg/100){float('MISS','m');drawB();return}
@@ -360,7 +364,7 @@ const REP={
  boss:['{boss} hits hard. Save Quick Draw and Lasso for him','Rope {boss} with the Lasso first, then Dynamite','Boss Damage substats make {boss} a lot friendlier','I took down {boss} with about {pwr} power, you are close'],
  farm:['Back up a trail or two and farm, bags drop off the outlaws','Upgrade the Smithy, Lv {smithy} odds are rough','Gold Find substats plus turf income adds up fast','Stuck at trail {trail}? Swap that {weak}, it is your weakest piece'],
  gear:['Your best piece is the {best}. Not bad','Rolled any Legendaries yet? Smithy upgrades help','Check the compare popup, NEW substats light up in gold','That {drop} you pulled looks mighty fine','Your {empty} slot is empty, fill it first'],
- war:['Range War points come from fights, bosses and claims','Red Mesa keeps jumping claims, fortify yours','Top 3 in the Range War get gems. Lets go'],
+ war:['Range War points come from fights, bosses and claims','Red Mesa keeps jumping claims, fortify yours','Top 5 in the Range War get Diamonds. Lets go'],
  help:['Open saddlebags at the Smithy, compare, keep the stronger piece','Tap a gear slot to see its full stats. Hero Stats shows totals','Skills unlock at Lv 2, 4 and 6. Use them on bosses','Auto mode equips upgrades for you if you get tired'],
  laugh:['Ha','Heh, good one','You crack me up'],
  none:['Hm, tell me more','Could be','I hear that','Fair enough','Ride on','You said it']};
@@ -423,7 +427,7 @@ const MQ=[];const VER='v12';
 function modal(h,q,lock){const open=$('modal').style.display=='flex';if(q&&open){MQ.push([h,lock]);return}window._mlock=!!lock;modal0(h);if(window._it&&/Saddlebag Cracked/.test(h))setTimeout(()=>{try{addLook(window._it)}catch(e){}},0)}
 function closeM(){window._mlock=false;closeM0();if(MQ.length){const n=MQ.shift();setTimeout(()=>modal(n[0],0,n[1]),180)}}
 function sell(q){const it=window._it;if(it){S.gold+=sellVal(it);window._it=null}if(!q){closeM();snd('coin')}save();q?hud():render()}
-const _tm=toggleMute0;function toggleMute(){_tm();const b=$('mbody');if(b&&b.insertAdjacentHTML)b.insertAdjacentHTML('beforeend','<button class="btn sm" onclick="S.autoStopR=[-1,2,3,4][([-1,2,3,4].indexOf(S.autoStopR)+1)%4];save();closeM();toggleMute()">Auto also stops on: '+(S.autoStopR>=0?RAR[S.autoStopR]+'+':'Upgrades only')+'</button>'+'<button class="btn sm" onclick="S.autoToast=S.autoToast===false;save();closeM();toggleMute()">Auto-sell toasts: '+(S.autoToast===false?'OFF':'ON')+'</button><div style="text-align:center;font:11px Georgia;color:#7a5a30;margin-top:4px">Cowboy Grinder '+VER+'</div>')}
+function toggleMute(){toggleMute0()}
 
 if(typeof S.autoStopR!='number')S.autoStopR=-1;
 function bagShake(){const b=$('fbtn');if(!b||!b.classList)return;b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}
@@ -502,14 +506,14 @@ function bagBundle(){if(!spend(DC.bundle))return;S.hammers+=DC.bundleN;toast(`+$
 function bagCap(){const c=S.bagX||0;if(c>=DC.capMax||!spend(DC.cap(c)))return;S.bagX=c+1;toast(`Bag cap now ${hmax()}`);save();render()}
 function smithyRush(){if(!spend(DC.smithy()))return;S.forgeLvl++;snd('lvl');save();render()}
 function rerollPick(){const g=SLOTS.filter(s=>S.gear[s]&&S.gear[s].r>0);if(!g.length){toast('Equip Uncommon or better gear first');return}
- modal(`<h3 class="wt" style="text-align:center">Reroll which?</h3><div class="grid gear">${g.map(s=>{const i=S.gear[s];return `<div class="tile r${i.r}" onclick="closeM();setTimeout(()=>reroll('${s}'),200)"><img src="${IMG[i.ic]}"><span class="lv ol">${dia(DC.reroll(i.r))}</span></div>`}).join('')}</div><button class="btn sm" onclick="closeM()">Cancel</button>`)}
+ modal(`<h3>Reroll which?</h3><div class="grid gear">${g.map(s=>{const i=S.gear[s];return `<div class="tile r${i.r}" onclick="closeM();setTimeout(()=>reroll('${s}'),200)"><img src="${IMG[i.ic]}"><span class="lv ol">${dia(DC.reroll(i.r))}</span></div>`}).join('')}</div><button class="btn sm" onclick="closeM()">Cancel</button>`)}
 function reroll(sl){const it=S.gear[sl];if(!it||!it.r||!spend(DC.reroll(it.r)))return;const old=JSON.parse(JSON.stringify(it)),p0=stats().power;rollSubs(it);const p1=stats().power;window._rr=[sl,old];save();
- modal(`<h3 class="wt" style="text-align:center;font-size:21px;margin:0 0 4px">Substats Rerolled</h3><div class="cmp">${card(it,old,'New roll')}${card(old,undefined,'Before')}</div><div class="pchg ${p1>=p0?'up':'dn'}">Power ${p1>=p0?'+':''}${(p1-p0).toLocaleString()}</div>
+ modal(`<h3>Substats Rerolled</h3><div class="cmp">${card(it,old,'New roll')}${card(old,undefined,'Before')}</div><div class="pchg ${p1>=p0?'up':'dn'}">${p1>=p0?'▲':'▼'} Power ${p1>=p0?'+':''}${(p1-p0).toLocaleString()}</div>
  <div class="b2"><button class="btn g" onclick="rrDone(0)">Keep new</button><button class="btn" onclick="rrDone(1)">Revert</button></div><button class="btn sm b" onclick="rrDone(0);setTimeout(()=>reroll('${sl}'),200)" ${S.gems<DC.reroll(it.r)?'disabled':''}>Keep & reroll again ${dia(DC.reroll(it.r))}</button>`,0,1);hud()}
 function rrDone(rev){const r=window._rr;if(rev&&r)S.gear[r[0]]=r[1];window._rr=null;closeM();save();render()}
 let _rvT=0;
 function bossDown(){if(S.gems<DC.revive||B.revived)return false;B.down=1;clearTimeout(_rvT);_rvT=setTimeout(()=>rvGo(0),9000);
- modal(`<h3 class="wt" style="text-align:center;font-size:22px">${B.e.name.replace('WANTED: ','')} dropped you</h3><p style="text-align:center">Boss HP left: ${Math.max(0,Math.round(B.e.hp)).toLocaleString()} / ${B.e.max.toLocaleString()}</p><button class="btn g" onclick="rvGo(1)">🩹 Second Wind (full HP) ${dia(DC.revive)}</button><button class="btn sm" onclick="rvGo(0)">Fall back a trail</button><small style="display:block;text-align:center">Auto falls back in 9s</small>`,0,1);return true}
+ modal(`<h3>${B.e.name.replace('WANTED: ','')} dropped you</h3><p style="text-align:center">Boss HP left: ${Math.max(0,Math.round(B.e.hp)).toLocaleString()} / ${B.e.max.toLocaleString()}</p><button class="btn g" onclick="rvGo(1)">🩹 Second Wind (full HP) ${dia(DC.revive)}</button><button class="btn sm" onclick="rvGo(0)">Fall back a trail</button><small style="display:block;text-align:center">Auto falls back in 9s</small>`,0,1);return true}
 function rvGo(y){clearTimeout(_rvT);if(!B||!B.down){if($('modal').style.display=='flex'&&/dropped you/.test($('modal').innerHTML))closeM();return}
  if(y&&spend(DC.revive)){B.php=B.pmax;B.down=0;B.revived=1;closeM();FX.lvl&&FX.lvl();save();hud();drawB();return}
  closeM();S.stage=Math.max(1,S.stage-1);B=null;save();startFight()}
@@ -527,7 +531,7 @@ setInterval(()=>{if(S.auto&&S.hammers>0&&$('modal').style.display!='flex')forge(
 setInterval(()=>{S.gold+=turfIncome();hud()},10000);setInterval(turfAI,45000);setInterval(()=>{dailyCheck();warCheck()},60000);
 
 setInterval(tick,700);setInterval(aiTick,2000);setInterval(drift,3000);setInterval(drawSkills,1000);
-drift();startFight();render();modal(`<h3 class="ol" style="text-align:center;font-size:28px;margin:4px">🤠 Cowboy Grinder</h3><img src="${IMG.hero}" style="display:block;height:150px;margin:auto"><button class="btn g" id="ridebtn" onclick="closeM();if(!S.daily.claimed)setTimeout(showDaily,300)">Saddle Up</button>`);
+drift();startFight();render();modal(`<b class="title-logo">Cowboy Grinder</b><img class="title-hero" src="${IMG.hero}" alt=""><button class="btn g big" id="ridebtn" onclick="closeM();if(!S.daily.claimed)setTimeout(showDaily,300)">Saddle Up</button>`);
 if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||sessionStorage.getItem('cgrl')==VER)return;rl=1;sessionStorage.setItem('cgrl',VER);location.reload()})}}
 if(!window.NOBOOT)boot();
 

@@ -203,6 +203,11 @@ const SHELL=[
  'assets/audio/sfx_revolver.m4a',
  'assets/audio/town_theme.m4a',
  'assets/icons/app-icon.png',
+ 'assets/fonts/LICENSE-fredoka.txt',
+ 'assets/fonts/LICENSE-lilita-one.txt',
+ 'assets/fonts/fredoka-500.woff2',
+ 'assets/fonts/fredoka-700.woff2',
+ 'assets/fonts/lilita-one.woff2',
  'assets/fonts/westhorn.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

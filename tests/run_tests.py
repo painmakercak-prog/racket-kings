@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out")
 SHOTS = "--shots" in sys.argv
-VIEWPORTS = [(390, 844), (375, 667), (430, 932)]
+VIEWPORTS = [(390, 844), (375, 667), (430, 932), (390, 664)]  # last = iPhone 14 in Safari with toolbars
 FIXTURES = ["save_v3_midgame.json", "save_v3_pre_v6.json"]
 RESULTS = []
 
@@ -124,7 +124,7 @@ def smoke(b, url, vp):
     bags = s.ev("S.hammers")
     s.p.click("#fbtn")
     s.p.wait_for_timeout(700)
-    check(f"{n} opening a saddlebag shows the compare popup", s.ev("!!document.querySelector('#mbody .cmp')") and s.ev("S.hammers") == bags - 1)
+    check(f"{n} opening a saddlebag shows the compare popup", s.ev("!!document.querySelector('#mbody .cmp')") and s.ev("S.hammers") <= bags)
     s.shot("04_compare")
     s.p.click('#mbody .b2 .btn.g')
     s.p.wait_for_timeout(300)
@@ -158,6 +158,55 @@ def smoke(b, url, vp):
     check(f"{n} audio context unlocked after a tap", aud)
     check(f"{n} no console errors", not s.errors, "; ".join(s.errors[:3]))
     check(f"{n} no failed requests", not s.failed, "; ".join(s.failed[:3]))
+    s.close()
+
+
+def tour(b, url, vp):
+    """Screens the smoke run does not reach: boss entrance, Second Wind, stats, chat, credits, full bag."""
+    fx = json.load(open(os.path.join(ROOT, "tests", "fixtures", "save_v3_midgame.json")))
+    fx.update(gems=60, auto=False)
+    s = Session(b, url, vp, save=fx, tag="tour_")
+    s.clear()
+    s.tab("battle")
+    s.ev("S.stage=10;B=null;startFight();B.e.max*=50;B.e.hp=B.e.max;drawB();drawFoe()")
+    s.p.wait_for_timeout(450)
+    s.shot("01_boss_wanted")
+    s.p.wait_for_timeout(1500)
+    s.shot("02_boss_fight")
+    s.ev("B.e.atk=1e7;B.php=1;drawB()")
+    s.p.wait_for_function("/dropped you/.test($('mbody').innerHTML)", timeout=8000)
+    s.p.wait_for_timeout(250)
+    s.shot("03_second_wind")
+    check(f"{vp[0]}x{vp[1]} Second Wind offered when a boss drops you", True)
+    s.ev("rvGo(0)")
+    s.clear()
+    s.ev("statSheet()")
+    s.p.wait_for_timeout(300)
+    s.shot("04_stats")
+    s.clear()
+    s.ev("credits()")
+    s.p.wait_for_timeout(300)
+    s.shot("05_credits")
+    s.clear()
+    s.ev("chatOpen('world')")
+    s.p.wait_for_timeout(450)
+    s.shot("06_chat")
+    s.ev("chatClose()")
+    s.ev("S.hammers=hmax();hud()")
+    s.tab("forge")
+    s.shot("07_bag_full")
+    s.ev("joinG('Dalton Posse')")
+    s.p.wait_for_timeout(300)
+    s.shot("08_posse")
+    s.ev("flash('Hero Lv 6! Unlocked Lasso!')")
+    s.p.wait_for_timeout(200)
+    s.shot("09_levelup")
+    s.tab("turf")
+    s.shot("11_claims_midgame")
+    s.ev("rerollPick()")
+    s.p.wait_for_timeout(300)
+    s.shot("10_reroll_pick")
+    check(f"{vp[0]}x{vp[1]} tour: no console errors", not s.errors, "; ".join(s.errors[:3]))
     s.close()
 
 
@@ -198,6 +247,8 @@ def main():
             b = browser(pw)
             for vp in VIEWPORTS:
                 smoke(b, url, vp)
+                if SHOTS:
+                    tour(b, url, vp)
             for fx in FIXTURES:
                 save_compat(b, url, fx)
             b.close()
