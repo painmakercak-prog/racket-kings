@@ -24,3 +24,15 @@
 - Power change in the compare popup and reroll shows ▲/▼, not just green/red.
 - Settings lists Music and Sound FX side by side, then auto options, Credits, Close, and shows the version (v12).
 - `theme-color` is navy, and `prefers-reduced-motion` turns off idle breathing, legendary shine and pulsing.
+
+### Phase 5: sprites, icons, effects
+- Sharper art: every character, background and icon upscaled 2x with Real-ESRGAN's cartoon model, matching the iPhone's 3x screen. Edges are clean with no dark halos.
+- Outlaws and bosses no longer grow when hit or slide when they shoot: all frames share one canvas with the feet on the same line.
+- The Cattle Rustler and Card Sharp now shoot at you, and the Coyote faces you.
+- No more idle flicker (the second idle frame was off-model, for example the Crooked Sheriff losing his mustache). Every fighter breathes smoothly instead.
+- The hero now has a knockdown: when you lose a duel your hero falls in place and gets back up for the next fight. Fight timing is unchanged.
+- Outlaw death poses drop in place where the outlaw stood.
+- Gear looks (recolors, badge, feather, spurs, glove glow) render at the new resolution. Removed a dual-pistol glow that floated in empty air.
+- Icons are square and evenly sized in tiles, and stray specks are gone. The saddlebag counter shows a saddlebag instead of a crate.
+- Crisp 180/192/512 app icons; the manifest uses navy colors.
+- Screen shake is off when the iPhone's Reduce Motion is on.

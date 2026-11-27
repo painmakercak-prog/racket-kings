@@ -76,12 +76,13 @@ small{font-size:12px}
 .unit{position:absolute;bottom:calc(var(--sk) + 9px);z-index:2;display:flex;flex-direction:column;align-items:center;will-change:transform}
 .unit::after{content:"";position:absolute;z-index:-1;left:50%;width:min(110px,70%);height:14px;margin-left:min(-55px,-35%);top:calc(var(--unit) - 9px);border-radius:50%;background:radial-gradient(#0009,#0000 70%)}
 #hero{left:1%}#hero::after{left:38%}
-#foe{right:3%}
+#foe{right:3%}#foe::after{left:58%}
+#foe img{transform-origin:58% 100%}
+#foe .hb,#foe .nm{position:relative;left:8%}
 .unit img{display:block;height:var(--unit);width:auto;max-width:none;object-fit:contain;transform-origin:50% 100%;animation:breathe 1.7s ease-in-out infinite}
 #foe img{animation-duration:1.4s;animation-delay:-.5s}
 #foe.boss img{height:calc(var(--unit) * 1.12)}
 #foe.boss::after{top:calc(var(--unit) * 1.12 - 9px)}
-.unit.sheet img{animation:none}
 @keyframes breathe{0%,100%{transform:none}50%{transform:translateY(-2px) scale(.99,1.02)}}
 .hit img{animation:fl .25s!important}
 @keyframes fl{0%,100%{filter:none}35%{filter:brightness(2.4) saturate(.2)}}
