@@ -1,0 +1,325 @@
+{
+ "hammers": 23,
+ "gold": 1201,
+ "gems": 5,
+ "forgeLvl": 1,
+ "stage": 20,
+ "best": 20,
+ "gear": {
+  "weapon": {
+   "slot": "weapon",
+   "r": 2,
+   "lv": 3,
+   "atk": 42,
+   "hp": 34,
+   "ic": "i_tommy",
+   "name": "Lucky Twin Irons",
+   "sub": {
+    "sd": 7.1,
+    "bl": 2.6
+   }
+  },
+  "bling": {
+   "slot": "bling",
+   "r": 1,
+   "lv": 5,
+   "atk": 28,
+   "hp": 21,
+   "ic": "i_badge",
+   "name": "Velvet Tin Star",
+   "sub": {
+    "bl": 3.9
+   }
+  },
+  "gloves": {
+   "slot": "gloves",
+   "r": 2,
+   "lv": 5,
+   "atk": 50,
+   "hp": 50,
+   "ic": "i_gloves",
+   "name": "Midnight Gloves",
+   "sub": {
+    "cd": 19.2,
+    "bl": 2
+   }
+  },
+  "hat": {
+   "slot": "hat",
+   "r": 0,
+   "lv": 2,
+   "atk": 2,
+   "hp": 74,
+   "ic": "i_hat",
+   "name": "Lucky Stetson",
+   "sub": {}
+  },
+  "shoes": {
+   "slot": "shoes",
+   "r": 0,
+   "lv": 4,
+   "atk": 2,
+   "hp": 125,
+   "ic": "i_shoes",
+   "name": "Crooked Spur Boots",
+   "sub": {}
+  },
+  "suit": {
+   "slot": "suit",
+   "r": 0,
+   "lv": 5,
+   "atk": 3,
+   "hp": 113,
+   "ic": "i_suit",
+   "name": "Smooth Duster",
+   "sub": {}
+  }
+ },
+ "noAds": false,
+ "last": 1795780629092,
+ "server": 0,
+ "guild": null,
+ "members": [],
+ "chat": [],
+ "gboss": {
+  "hp": 452760,
+  "max": 500000,
+  "lvl": 1,
+  "log": {
+   "Jesse Quickdraw": 18720,
+   "Doc Ace": 14032,
+   "Rusty Dust": 8028,
+   "Cassidy Two-Guns": 6460
+  }
+ },
+ "ladder": [
+  {
+   "name": "Rusty Bones",
+   "ai": 1,
+   "lvl": 24,
+   "power": 1705,
+   "gear": "Common"
+  },
+  {
+   "name": "Cody Bones",
+   "ai": 1,
+   "lvl": 23,
+   "power": 1697,
+   "gear": "Uncommon"
+  },
+  {
+   "name": "Billy TheKid",
+   "ai": 1,
+   "lvl": 21,
+   "power": 1532,
+   "gear": "Uncommon"
+  },
+  {
+   "name": "Jed Rattler",
+   "ai": 1,
+   "lvl": 32,
+   "power": 3207,
+   "gear": "Common"
+  },
+  {
+   "name": "Jesse Mesquite",
+   "ai": 1,
+   "lvl": 33,
+   "power": 3639,
+   "gear": "Rare"
+  },
+  {
+   "name": "Doc Spurs",
+   "ai": 1,
+   "lvl": 17,
+   "power": 1256,
+   "gear": "Rare"
+  },
+  {
+   "name": "Hank TheKid",
+   "ai": 1,
+   "lvl": 26,
+   "power": 2097,
+   "gear": "Epic"
+  },
+  {
+   "name": "Jed Rattler",
+   "ai": 1,
+   "lvl": 25,
+   "power": 2009,
+   "gear": "Common"
+  },
+  {
+   "name": "Dusty Slick",
+   "ai": 1,
+   "lvl": 26,
+   "power": 2509,
+   "gear": "Legendary"
+  },
+  {
+   "name": "Billy Mesquite",
+   "ai": 1,
+   "lvl": 12,
+   "power": 576,
+   "gear": "Rare"
+  },
+  {
+   "name": "Dusty Mesquite",
+   "ai": 1,
+   "lvl": 29,
+   "power": 2643,
+   "gear": "Uncommon"
+  },
+  {
+   "name": "Buck Spurs",
+   "ai": 1,
+   "lvl": 24,
+   "power": 1855,
+   "gear": "Legendary"
+  },
+  {
+   "name": "Belle Slick",
+   "ai": 1,
+   "lvl": 25,
+   "power": 2141,
+   "gear": "Uncommon"
+  },
+  {
+   "name": "Cassidy Rattler",
+   "ai": 1,
+   "lvl": 26,
+   "power": 2444,
+   "gear": "Epic"
+  },
+  {
+   "name": "Jesse Ace",
+   "ai": 1,
+   "lvl": 18,
+   "power": 1179,
+   "gear": "Epic"
+  }
+ ],
+ "auto": false,
+ "v": 3,
+ "hero": {
+  "lvl": 4,
+  "xp": 76
+ },
+ "cd": {},
+ "turf": [
+  {
+   "own": null,
+   "def": 150
+  },
+  {
+   "own": null,
+   "def": 285
+  },
+  {
+   "own": "Lucky Seven Gang",
+   "def": 542
+  },
+  {
+   "own": "Ironhorse Riders",
+   "def": 1029
+  },
+  {
+   "own": "Dalton Posse",
+   "def": 1955
+  },
+  {
+   "own": "Dalton Posse",
+   "def": 3714
+  },
+  {
+   "own": "Red Mesa Outlaws",
+   "def": 7057
+  },
+  {
+   "own": "Red Mesa Outlaws",
+   "def": 13408
+  },
+  {
+   "own": "Dalton Posse",
+   "def": 25475
+  }
+ ],
+ "daily": {
+  "day": "2026-11-27",
+  "streak": 1,
+  "claimed": true
+ },
+ "mis": {
+  "day": "2026-11-27",
+  "list": [
+   {
+    "k": "crates",
+    "n": 20,
+    "txt": "Open 20 crates",
+    "p": 20,
+    "done": false
+   },
+   {
+    "k": "turf",
+    "n": 1,
+    "txt": "Claim or hold 1 turf",
+    "p": 0,
+    "done": false
+   },
+   {
+    "k": "fhit",
+    "n": 3,
+    "txt": "Hit the posse boss 3 times",
+    "p": 0,
+    "done": false
+   }
+  ]
+ },
+ "war": {
+  "wk": "2026-11-23",
+  "sc": {
+   "Dalton Posse": 10,
+   "Ironhorse Riders": 5,
+   "Lucky Seven Gang": 15,
+   "Red Mesa Outlaws": 7
+  },
+  "me": 43
+ },
+ "mute": false,
+ "autoSell": -1,
+ "skipSold": false,
+ "wchat": [
+  {
+   "who": "Doc Holloway",
+   "ai": 1,
+   "txt": "Howdy riders",
+   "t": 1795780596863
+  },
+  {
+   "who": "Calamity Jo",
+   "ai": 1,
+   "txt": "Who is farming Canyon Pass tonight?",
+   "t": 1795780596863
+  },
+  {
+   "who": "Slick Vance",
+   "ai": 1,
+   "txt": "Range War is heating up",
+   "t": 1795780596863
+  },
+  {
+   "who": "Belle Starling",
+   "ai": 1,
+   "txt": "Gold Find on everything, I am rich and weak. Mmhmm.",
+   "t": 1795780604543
+  },
+  {
+   "who": "Belle Starling",
+   "ai": 1,
+   "txt": "Range War ends soon, push those claims, sugar.",
+   "t": 1795780612221
+  }
+ ],
+ "v6": 1,
+ "autoStopR": -1
+}
