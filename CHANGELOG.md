@@ -36,3 +36,14 @@
 - Icons are square and evenly sized in tiles, and stray specks are gone. The saddlebag counter shows a saddlebag instead of a crate.
 - Crisp 180/192/512 app icons; the manifest uses navy colors.
 - Screen shake is off when the iPhone's Reduce Motion is on.
+
+### Phases 6-7: polish and ship
+- Verified that no gameplay numbers changed. Every numeric constant in the live v11 game code was compared with v12; the only differences are in display code (frame preloading, 2x hero rendering) and the removed dead code.
+- Tests (`python3 tests/run_tests.py`): file and cache checks; a smoke run at 390x844, 375x667, 430x932 and 390x664 (iPhone 14 in Safari with toolbars); two real-save compatibility runs; an offline reload served entirely by the service worker; and a 60-second auto-play run with zero console errors.
+- Version v12: `VER='v12'`, service worker cache `cg-v12`. Players on v11 pick up v12 on their next launch. Saves (`racketkings`) and audio settings (`cg_audio`) carry over unchanged.
+- Rollback: the v11 build is tagged `v11`. Reverting the merge commit on `main` restores it, and saves still load because the save format did not change.
+
+### Known gaps
+- Safari/WebKit could not be installed in the build sandbox. Layout, fonts and audio unlock were tested in Chromium with iPhone viewports, so check them on a real iPhone.
+- The lasso kit still has no separate hit frame in the source art (`hlasso_3` is the same image as `hlasso_0`); the recoil animation covers it.
+- The AI chat Space (`kacarroll89-cowboy-grinder-chat`) was not reachable from the sandbox. Chat already falls back to built-in replies if it is down.

@@ -210,6 +210,32 @@ def tour(b, url, vp):
     s.close()
 
 
+def offline_and_soak(b, url):
+    """Register the service worker, go offline, reload: the game must still boot with art.
+    Then let auto mode run for a minute and require zero errors."""
+    fx = json.load(open(os.path.join(ROOT, "tests", "fixtures", "save_v3_midgame.json")))
+    fx.update(auto=True)
+    s = Session(b, url, (390, 844), save=fx, tag="sw_")
+    s.ev("navigator.serviceWorker.register('sw.js')")
+    s.p.wait_for_function("navigator.serviceWorker.controller||navigator.serviceWorker.ready.then(()=>1)", timeout=20000)
+    s.p.wait_for_timeout(6000)
+    cached = s.ev("caches.open('cg-' + VER).then(c=>c.keys()).then(k=>k.length)")
+    check("service worker precached the files", cached > 150, str(cached))
+    s.ctx.set_offline(True)
+    s.p.reload()
+    s.p.wait_for_selector("#ridebtn", timeout=15000)
+    s.p.wait_for_timeout(1500)
+    art_ok = s.ev("[...document.querySelectorAll('img')].filter(i=>i.src&&i.src.startsWith('http')).every(i=>i.complete&&i.naturalWidth>0)")
+    check("offline reload boots with all art", art_ok and s.ev("getComputedStyle($('arena')).backgroundImage.includes('bg')"))
+    s.ctx.set_offline(False)
+    s.clear()
+    s.ev("S.auto=true;save();render()")
+    s.p.wait_for_timeout(60000)
+    check("60s auto-play soak: no errors", not s.errors, "; ".join(s.errors[:3]))
+    check("60s auto-play soak: still fighting", s.ev("!!B&&S.stage>=1"))
+    s.close()
+
+
 def save_compat(b, url, fx_name):
     fx = json.load(open(os.path.join(ROOT, "tests", "fixtures", fx_name)))
     s = Session(b, url, (390, 844), save=fx, tag="save_")
@@ -251,6 +277,7 @@ def main():
                     tour(b, url, vp)
             for fx in FIXTURES:
                 save_compat(b, url, fx)
+            offline_and_soak(b, url)
             b.close()
     finally:
         srv.shutdown()
